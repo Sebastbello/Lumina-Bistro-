@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumina Bistro — By sebast</title>
+
+  <!-- Google Fonts: Playfair Display (Headings) & Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================
+       Theme Variables: Warm Paper & Evening Bistro
+       ========================================= */
+    :root,
+    [data-theme="light"] {
+      --bg-page: #f9f6f1;
+      --bg-surface: #ffffff;
+      --bg-nav: rgba(249, 246, 241, 0.9);
+      --text-primary: #1f1b18;
+      --text-secondary: #5c534a;
+      --text-muted: #8a7f74;
+      --accent: #b07d4f;
+      --accent-soft: rgba(176, 125, 79, 0.14);
+      --border-subtle: rgba(31, 27, 24, 0.09);
+      --card-shadow: 0 10px 30px -12px rgba(31, 27, 24, 0.08);
+      --card-shadow-hover: 0 20px 40px -15px rgba(176, 125, 79, 0.22);
+      --modal-backdrop: rgba(18, 15, 13, 0.72);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #111317;
+      --bg-surface: #191d24;
+      --bg-nav: rgba(17, 19, 23, 0.88);
+      --text-primary: #f4efe8;
+      --text-secondary: #b9b2a8;
+      --text-muted: #7d776f;
+      --accent: #d4a373;
+      --accent-soft: rgba(212, 163, 115, 0.16);
+      --border-subtle: rgba(244, 239, 232, 0.09);
+      --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+      --card-shadow-hover: 0 22px 44px -14px rgba(212, 163, 115, 0.18);
+      --modal-backdrop: rgba(5, 6, 8, 0.84);
+    }
+
+    /* Base Typography & Smooth Theme Transitions */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Hero Section with High-Res Bistro Ambiance */
+    .hero-banner {
+      background-image: linear-gradient(
+          to bottom,
+          rgba(14, 12, 10, 0.58) 0%,
+          rgba(14, 12, 10, 0.72) 60%,
+          rgba(14, 12, 10, 0.88) 100%
+        ),
+        url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1920&q=85');
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Sticky Category Navigation */
+    .sticky-nav {
+      background-color: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    /* Filter Tab Buttons */
+    .filter-tab {
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+      background-color: var(--accent-soft);
+    }
+
+    .filter-tab.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 18px -6px rgba(176, 125, 79, 0.6);
+    }
+
+    /* Decorative Section Divider */
+    .menu-divider {
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--accent) 50%,
+        transparent 100%
+      );
+      opacity: 0.45;
+    }
+
+    /* Dish Card Styling & Hover Micro-Interactions */
+    .dish-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--card-shadow);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.32s ease,
+        border-color 0.32s ease,
+        background-color 0.35s ease;
+    }
+
+    .dish-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .dish-card .dish-img {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dish-card:hover .dish-img {
+      transform: scale(1.07);
+    }
+
+    .dish-card .spotlight-hint {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .dish-card:hover .spotlight-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Smooth Section Entrance Animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-section {
+      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Spotlight Modal Animations */
+    .modal-overlay {
+      background-color: var(--modal-backdrop);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transform: scale(0.94) translateY(12px);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.35s ease;
+    }
+
+    .modal-overlay.open .modal-panel {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Subtle scrollbar hiding for horizontal tab bar on small screens */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-700 selection:text-white">
+
+  <!-- ==================== HERO HEADER ==================== -->
+  <header class="hero-banner relative w-full text-white">
+    <!-- Top Utility Bar: Theme Toggle -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 flex justify-end">
+      <button
+        id="themeToggle"
+        type="button"
+        aria-label="Toggle Light and Dark Theme"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-all cursor-pointer"
+      >
+        <!-- Sun Icon (shown in dark mode) -->
+        <svg id="iconSun" class="w-4 h-4 hidden text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <!-- Moon Icon (shown in light mode) -->
+        <svg id="iconMoon" class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span id="themeLabel">Evening Mode</span>
+      </button>
+    </div>
+
+    <!-- Centered Brand Title -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-14 sm:pb-20 text-center">
+      <p class="uppercase tracking-[0.28em] text-xs sm:text-sm text-amber-300/90 font-medium mb-3">
+        Est. 2026 &bull; Artisanal Kitchen
+      </p>
+      <h1 class="font-serif-display text-4xl sm:text-6xl font-bold tracking-tight text-white drop-shadow-sm">
+        Lumina Bistro
+      </h1>
+
+      <!-- Ornamental Divider -->
+      <div class="flex items-center justify-center gap-3 my-5">
+        <span class="h-px w-12 sm:w-20 bg-amber-300/60"></span>
+        <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+        </svg>
+        <span class="h-px w-12 sm:w-20 bg-amber-300/60"></span>
+      </div>
+
+      <p class="font-serif-display italic text-lg sm:text-2xl text-stone-200/95">
+        Fine Casual Dining &mdash; Menu
+      </p>
+    </div>
+  </header>
+
+  <!-- ==================== STICKY CATEGORY FILTER TABS ==================== -->
+  <nav class="sticky top-0 z-30 sticky-nav" aria-label="Menu Categories">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+      <div
+        id="categoryTabs"
+        class="flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar py-0.5"
+        role="tablist"
+      >
+        <!-- All Menu -->
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-category="all"
+          class="filter-tab active shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          All Menu
+        </button>
+
+        <!-- Starters -->
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-category="starters"
+          class="filter-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-6-9h12M6 7c0 3 2.5 5 6 5s6-2 6-5" />
+          </svg>
+          Starters
+        </button>
+
+        <!-- Main Courses -->
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-category="mains"
+          class="filter-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15h18M5 15a7 7 0 0 1 14 0M12 5v3" />
+          </svg>
+          Main Courses
+        </button>
+
+        <!-- Desserts -->
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-category="desserts"
+          class="filter-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2 0 3.5 1.5 3.5 3.5S14 10 12 10 8.5 8.5 8.5 6.5 10 3 12 3zm-7 9h14l-1.5 8h-11L5 12z" />
+          </svg>
+          Desserts
+        </button>
+
+        <!-- Drinks -->
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-category="drinks"
+          class="filter-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4M6 3h12l-1.5 9a4.5 4.5 0 0 1-9 0L6 3z" />
+          </svg>
+          Drinks
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN MENU CONTENT ==================== -->
+  <main id="menuContainer" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16">
+    <!-- Menu sections are dynamically rendered here from structured menu data -->
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t py-8 text-center text-sm" style="border-color: var(--border-subtle); color: var(--text-muted);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p class="font-serif-display text-base" style="color: var(--text-primary);">Lumina Bistro</p>
+      <p>Click any dish to open the presentation spotlight &bull; Prices in USD</p>
+    </div>
+  </footer>
+
+  <!-- ==================== DISH SPOTLIGHT MODAL ==================== -->
+  <div
+    id="spotlightModal"
+    class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-panel relative w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl">
+      <!-- Close Button -->
+      <button
+        id="closeModalBtn"
+        type="button"
+        aria-label="Close dish spotlight"
+        class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Large Dish Photo -->
+      <div class="relative w-full h-64 sm:h-80 bg-stone-900 overflow-hidden">
+        <img
+          id="modalImage"
+          src=""
+          alt=""
+          class="w-full h-full object-cover"
+        />
+        <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/65 to-transparent"></div>
+        <span
+          id="modalCategory"
+          class="absolute bottom-4 left-5 px-3.5 py-1 rounded-full text-xs uppercase tracking-widest font-semibold bg-white/90 text-stone-900"
+        ></span>
+      </div>
+
+      <!-- Dish Details -->
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <span
+              id="modalTag"
+              class="inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2"
+              style="background-color: var(--accent-soft); color: var(--accent);"
+            ></span>
+            <h2 id="modalTitle" class="font-serif-display text-2xl sm:text-3xl font-bold" style="color: var(--text-primary);"></h2>
+          </div>
+          <p id="modalPrice" class="font-serif-display text-2xl sm:text-3xl font-semibold" style="color: var(--accent);"></p>
+        </div>
+
+        <p id="modalDescription" class="text-base sm:text-lg leading-relaxed" style="color: var(--text-secondary);"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MENU DATA & INTERACTION LOGIC ==================== -->
+  <script>
+    /**
+     * Complete structured menu data for Lumina Bistro.
+     * 4 Categories × 3 Dishes = 12 Dishes Total.
+     */
+    const MENU_SECTIONS = [
+      {
+        id: 'starters',
+        title: 'Starters',
+        subtitle: 'Appetizers',
+        description: 'Light, flavorful bites crafted to awaken your appetite.',
+        items: [
+          {
+            id: 'bruschetta',
+            name: 'Crispy Garlic Bruschetta',
+            price: '$8.50',
+            tag: 'Fresh',
+            description: 'Toasted artisan bread topped with fresh tomatoes, basil, and olive oil.',
+            image: 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            id: 'caesar-salad',
+            name: 'Classic Caesar Salad',
+            price: '$9.00',
+            tag: 'Classic',
+            description: 'Crisp romaine lettuce, shaved parmesan, crunchy croutons, and Caesar dressing.',
+            image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            id: 'bbq-wings',
+            name: 'Honey BBQ Chicken Wings',
+            price: '$11.50',
+            tag: "Chef's Special",
+            description: 'Crispy golden wings glazed in smoky honey barbecue sauce.',
+            image: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=900&q=80'
+          }
+        ]
+      },
+      {
+        id: 'mains',
+        title: 'Main Courses',
+        subtitle: 'Entrées',
+        description: 'Hearty, balanced plates prepared to order by our kitchen.',
+        items: [
+          {
+            id: 'herb-chicken',
+            name: 'Grilled Herb Chicken',
+            price: '$16.50',
+            tag: 'Healthy',
+            description: 'Juicy chicken breast marinated in rosemary and garlic, served with seasoned rice and vegetables.',
+            image: 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            id: 'ribeye-steak',
+            name: 'Ribeye Steak & Fries',
+            price: '$24.00',
+            tag: "Chef's Special",
+            description: 'Tender grilled steak cooked to your liking, served with crispy golden fries.',
+            image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            id: 'alfredo-pasta',
+            name: 'Creamy Alfredo Pasta',
+            price: '$15.00',
+            tag: 'Classic',
+            description: 'Fettuccine pasta tossed in a rich parmesan and garlic cream sauce.',
+            image: 'https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=900&q=80'
+          }
+        ]
+      },
+      {
+        id: 'desserts',
+        title: 'Desserts',
+        subtitle: 'Sweet Finishes',
+        description: 'Indulgent house-made treats to complete your dining experience.',
+        items: [
+          {
+            id: 'molten-cake',
+            name: 'Molten Chocolate Cake',
+            price: '$8.00',
+            tag: "Chef's Special",
+            description: 'Warm dark chocolate cake with a rich melted center and cocoa dusting.',
+            image: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            id: 'berry-ice-cream',
+            name: 'Vanilla & Berry Ice Cream',
+            price: '$6.50',
+            tag: 'Sweet',
+            description: 'Two creamy scoops topped with fresh strawberries and mint leaves.',
+            image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            id: 'caramel-flan',
+            name: 'Classic Caramel Flan',
+            price: '$7.00',
+            tag: 'Classic',
+            description: 'Smooth, silky custard baked with a golden caramelized sugar glaze.',
+            image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=900&q=80'
+          }
+        ]
+      },
+      {
+        id: 'drinks',
+        title: 'Drinks',
+        subtitle: 'Beverages',
+        description: 'Refreshing juices, sparkling infusions, and barista-crafted coffee.',
+        items: [
+          {
+            id: 'orange-juice',
+            name: 'Fresh Orange Juice',
+            price: '$4.50',
+            tag: 'Fresh',
+            description: '100% freshly squeezed oranges served chilled over ice.',
+            image: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            id: 'mint-lemonade',
+            name: 'Mint Sparkling Lemonade',
+            price: '$4.00',
+            tag: 'Refreshing',
+            description: 'Zesty lemon juice mixed with sparkling water and fresh mint leaves.',
+            image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            id: 'caramel-latte',
+            name: 'Iced Caramel Latte',
+            price: '$5.00',
+            tag: 'Sweet',
+            description: 'Smooth espresso poured over cold milk, ice, and sweet caramel drizzle.',
+            image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=80'
+          }
+        ]
+      }
+    ];
+
+    /**
+     * Generates a graceful fallback placeholder image URL if an external photo fails to load.
+     */
+    function getFallbackImage(dishName) {
+      const encoded = encodeURIComponent(dishName);
+      return `https://placehold.co/900x650/2b241f/e6d5c3?text=${encoded}`;
+    }
+
+    /**
+     * Renders the menu sections based on the selected category filter.
+     * @param {string} activeCategory - 'all' or a section id ('starters', 'mains', 'desserts', 'drinks')
+     */
+    function renderMenu(activeCategory = 'all') {
+      const container = document.getElementById('menuContainer');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      const sectionsToDisplay =
+        activeCategory === 'all'
+          ? MENU_SECTIONS
+          : MENU_SECTIONS.filter((section) => section.id === activeCategory);
+
+      sectionsToDisplay.forEach((section) => {
+        const sectionEl = document.createElement('section');
+        sectionEl.className = 'animate-section';
+        sectionEl.setAttribute('aria-labelledby', `heading-${section.id}`);
+
+        // Section Header
+        sectionEl.innerHTML = `
+          <div class="text-center max-w-xl mx-auto mb-8 sm:mb-10">
+            <p class="uppercase tracking-[0.22em] text-xs font-semibold mb-1.5" style="color: var(--accent);">
+              ${section.subtitle}
+            </p>
+            <h2 id="heading-${section.id}" class="font-serif-display text-3xl sm:text-4xl font-bold mb-2.5" style="color: var(--text-primary);">
+              ${section.title}
+            </h2>
+            <p class="text-sm sm:text-base mb-5" style="color: var(--text-secondary);">
+              ${section.description}
+            </p>
+            <div class="menu-divider w-36 mx-auto"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" data-grid="${section.id}"></div>
+        `;
+
+        const grid = sectionEl.querySelector(`[data-grid="${section.id}"]`);
+
+        // Render each dish card
+        section.items.forEach((dish) => {
+          const card = document.createElement('article');
+          card.className = 'dish-card rounded-2xl overflow-hidden flex flex-col cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-600';
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', `Spotlight ${dish.name}, ${dish.price}`);
+
+          const fallbackUrl = getFallbackImage(dish.name);
+
+          card.innerHTML = `
+            <div class="relative aspect-[4/3] w-full overflow-hidden bg-stone-800">
+              <img
+                src="${dish.image}"
+                alt="${dish.name}"
+                loading="lazy"
+                onerror="this.onerror=null; this.src='${fallbackUrl}';"
+                class="dish-img w-full h-full object-cover"
+              />
+              <span
+                class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-black/65 text-amber-200 backdrop-blur-sm"
+              >
+                ${dish.tag}
+              </span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-baseline justify-between gap-3 mb-2">
+                  <h3 class="font-serif-display text-xl font-semibold leading-snug" style="color: var(--text-primary);">
+                    ${dish.name}
+                  </h3>
+                  <span class="font-serif-display text-lg font-bold shrink-0" style="color: var(--accent);">
+                    ${dish.price}
+                  </span>
+                </div>
+                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                  ${dish.description}
+                </p>
+              </div>
+
+              <div class="spotlight-hint mt-4 pt-3 border-t flex items-center justify-between text-xs font-medium" style="border-color: var(--border-subtle); color: var(--accent);">
+                <span>Click to spotlight dish</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+              </div>
+            </div>
+          `;
+
+          // Open Spotlight Modal on click or Enter/Space key
+          card.addEventListener('click', () => openSpotlight(dish, `${section.title} • ${section.subtitle}`));
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openSpotlight(dish, `${section.title} • ${section.subtitle}`);
+            }
+          });
+
+          grid.appendChild(card);
+        });
+
+        container.appendChild(sectionEl);
+      });
+    }
+
+    /**
+     * Opens the Dish Spotlight Modal with full details.
+     */
+    function openSpotlight(dish, categoryLabel) {
+      const modal = document.getElementById('spotlightModal');
+      const modalImage = document.getElementById('modalImage');
+      const modalCategory = document.getElementById('modalCategory');
+      const modalTag = document.getElementById('modalTag');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalPrice = document.getElementById('modalPrice');
+      const modalDescription = document.getElementById('modalDescription');
+
+      modalImage.src = dish.image;
+      modalImage.alt = dish.name;
+      modalImage.onerror = () => {
+        modalImage.onerror = null;
+        modalImage.src = getFallbackImage(dish.name);
+      };
+
+      modalCategory.textContent = categoryLabel;
+      modalTag.textContent = dish.tag;
+      modalTitle.textContent = dish.name;
+      modalPrice.textContent = dish.price;
+      modalDescription.textContent = dish.description;
+
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    /**
+     * Closes the Dish Spotlight Modal.
+     */
+    function closeSpotlight() {
+      const modal = document.getElementById('spotlightModal');
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    /**
+     * Initializes theme toggle, category filtering, and modal events.
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // 1. Initial full menu render
+        renderMenu('all');
+
+        // 2. Category Filter Tabs
+        const tabs = document.querySelectorAll('#categoryTabs .filter-tab');
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            tabs.forEach((t) => {
+              t.classList.remove('active');
+              t.setAttribute('aria-selected', 'false');
+            });
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+
+            const selectedCategory = tab.getAttribute('data-category');
+            renderMenu(selectedCategory);
+          });
+        });
+
+        // 3. Light / Dark Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+        const iconSun = document.getElementById('iconSun');
+        const iconMoon = document.getElementById('iconMoon');
+        const htmlEl = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+          const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+          if (isDark) {
+            htmlEl.setAttribute('data-theme', 'light');
+            themeLabel.textContent = 'Evening Mode';
+            iconSun.classList.add('hidden');
+            iconMoon.classList.remove('hidden');
+          } else {
+            htmlEl.setAttribute('data-theme', 'dark');
+            themeLabel.textContent = 'Warm Paper';
+            iconMoon.classList.add('hidden');
+            iconSun.classList.remove('hidden');
+          }
+        });
+
+        // 4. Spotlight Modal Closing Handlers (Button, Backdrop, Escape Key)
+        const modal = document.getElementById('spotlightModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        closeModalBtn.addEventListener('click', closeSpotlight);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            closeSpotlight();
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && modal.classList.contains('open')) {
+            closeSpotlight();
+          }
+        });
+      } catch (err) {
+        console.error('Menu initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
